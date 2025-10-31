@@ -1,0 +1,139 @@
+public class Course {
+    private String courseName = "Spring Framework";
+
+    public String getCourseName() {
+        return courseName;
+    }
+}
+public class Student {
+    private Course course;
+
+    public Student(Course course) {
+        this.course = course;
+    }
+
+    public void displayCourse() {
+        System.out.println("Student enrolled in: " + course.getCourseName());
+    }
+}
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class AppConfig {
+
+    @Bean
+    public Course course() {
+        return new Course();
+    }
+
+    @Bean
+    public Student student() {
+        return new Student(course());
+    }
+}
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+public class MainApp {
+    public static void main(String[] args) {
+        ApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);
+        Student student = context.getBean(Student.class);
+        student.displayCourse();
+    }
+}
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "students")
+public class Student {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+    
+    private String name;
+    private int age;
+
+    // Constructors, getters, setters
+}
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+
+public class StudentCRUD {
+    public static void main(String[] args) {
+        SessionFactory factory = new Configuration().configure().buildSessionFactory();
+        Session session = factory.openSession();
+        Transaction tx = session.beginTransaction();
+
+        // Create
+        Student student = new Student();
+        student.setName("Alice");
+        student.setAge(20);
+        session.save(student);
+
+        // Read
+        Student s = session.get(Student.class, 1);
+        System.out.println(s.getName());
+
+        // Update
+        s.setAge(21);
+        session.update(s);
+
+        // Delete
+        session.delete(s);
+
+        tx.commit();
+        session.close();
+        factory.close();
+    }
+}
+@Entity
+public class Account {
+    @Id
+    private int accountId;
+    private double balance;
+    // getters and setters
+}
+
+@Entity
+public class Transaction {
+    @Id
+    @GeneratedValue
+    private int transactionId;
+    private int fromAccount;
+    private int toAccount;
+    private double amount;
+    // getters and setters
+}
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class BankingService {
+
+    @Transactional
+    public void transferMoney(Account from, Account to, double amount) {
+        from.setBalance(from.getBalance() - amount);
+        to.setBalance(to.getBalance() + amount);
+        // Save/update accounts via DAO
+        // If any exception occurs, transaction will roll back
+    }
+}
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class AppConfig {
+
+    @Bean
+    public Course course() {
+        return new Course();
+    }
+
+    @Bean
+    public Student student() {
+        return new Student(course());
+    }
+}
